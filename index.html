@@ -18,6 +18,8 @@
   .row { display:flex; gap:8px; }
   .row > div { flex:1; }
   .row > div.rank { flex:0 0 100px; }
+  .row > div.color { flex:0 0 62px; }
+  .row > div.color select { padding:8px 4px; }
   h3 { margin:18px 0 0; font-size:15px; padding-top:12px; border-top:1px solid var(--line); }
   button { font-family:inherit; font-size:16px; border-radius:6px; cursor:pointer; padding:10px 14px; border:1px solid var(--line); background:#fff; }
   button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:bold; width:100%; margin-top:18px; padding:13px; font-size:18px; }
@@ -47,7 +49,7 @@
     </div>
 
     <div id="subtitleBox">
-      <label>右上角階段文字（例：第19屆循環圈第6輪、本賽8強）</label>
+      <label id="subtitleLabel">右上角階段文字（例：第19屆循環圈第6輪、本賽8強）</label>
       <input id="subtitle">
     </div>
 
@@ -56,17 +58,29 @@
       <input id="commentator">
     </div>
 
-    <h3>⚫ 黑方（左邊）</h3>
+    <h3 id="bTitle">⚫ 黑方（左邊）</h3>
     <div class="row">
-      <div><label>姓名</label><input id="bName"></div>
+      <div><label class="pairLabel">右排</label><label class="soloLabel">姓名</label><input id="bName"></div>
       <div class="rank"><label>段位／頭銜</label><input id="bRank" list="ranks"></div>
+      <div class="color pairBox"><label>顏色</label><select id="bColor"><option value="red">紅</option><option value="blue">藍</option></select></div>
+    </div>
+    <div class="row pairBox">
+      <div><label>左排</label><input id="b2Name"></div>
+      <div class="rank"><label>段位／頭銜</label><input id="b2Rank" list="ranks"></div>
+      <div class="color"><label>顏色</label><select id="b2Color"><option value="red">紅</option><option value="blue">藍</option></select></div>
     </div>
     <div class="schoolBox"><label>學校</label><input id="bSchool"></div>
 
-    <h3>⚪ 白方（右邊）</h3>
+    <h3 id="wTitle">⚪ 白方（右邊）</h3>
     <div class="row">
-      <div><label>姓名</label><input id="wName"></div>
+      <div><label class="pairLabel">右排</label><label class="soloLabel">姓名</label><input id="wName"></div>
       <div class="rank"><label>段位／頭銜</label><input id="wRank" list="ranks"></div>
+      <div class="color pairBox"><label>顏色</label><select id="wColor"><option value="red">紅</option><option value="blue">藍</option></select></div>
+    </div>
+    <div class="row pairBox">
+      <div><label>左排</label><input id="w2Name"></div>
+      <div class="rank"><label>段位／頭銜</label><input id="w2Rank" list="ranks"></div>
+      <div class="color"><label>顏色</label><select id="w2Color"><option value="red">紅</option><option value="blue">藍</option></select></div>
     </div>
     <div class="schoolBox"><label>學校</label><input id="wSchool"></div>
 
@@ -88,6 +102,8 @@
 <datalist id="ranks">
   <option>初段</option><option>二段</option><option>三段</option><option>四段</option><option>五段</option>
   <option>六段</option><option>七段</option><option>八段</option><option>九段</option>
+  <option>1段</option><option>2段</option><option>3段</option><option>4段</option><option>5段</option>
+  <option>6段</option><option>7段</option><option>8段</option><option>9段</option>
 </datalist>
 
 <script>
@@ -122,6 +138,16 @@ const COMMENTATOR = { type: 'text', key: 'commentator', suffix: '解說', suffix
 const BOTTOM_CENTER = [
   { type: 'text', key: 'bName', suffixKey: 'bRank', suffixGap: 14, x: 240,  y: 1015, size: 46, weight: 500, color: '#ffffff', maxWidth: 410 },
   { type: 'text', key: 'wName', suffixKey: 'wRank', suffixGap: 14, x: 1680, y: 1015, size: 46, weight: 500, color: '#111111', maxWidth: 410 },
+];
+
+// 配對賽：沒有上方名牌和下方姓名，改成棋子旁邊的直排姓名（每邊兩位：右排、左排）
+// 顏色每位選手自己選（紅／藍）；中間是「年度 輪次」兩行
+const PAIR_COLORS = { red: '#a3203b', blue: '#3674b4' };
+const PAIR = [
+  { type: 'vertical', name: 'wName',  rank: 'wRank',  colorKey: 'wColor',  x: 961, y: 248, size: 54, pitch: 54, maxHeight: 270, weight: 700 },
+  { type: 'vertical', name: 'w2Name', rank: 'w2Rank', colorKey: 'w2Color', x: 896, y: 248, size: 54, pitch: 54, maxHeight: 270, weight: 700 },
+  { type: 'vertical', name: 'bName',  rank: 'bRank',  colorKey: 'bColor',  x: 961, y: 818, size: 54, pitch: 54, maxHeight: 270, weight: 700 },
+  { type: 'vertical', name: 'b2Name', rank: 'b2Rank', colorKey: 'b2Color', x: 896, y: 818, size: 54, pitch: 54, maxHeight: 270, weight: 700 },
 ];
 
 // ===== 各比賽、各版本只差「底圖」和「右上角階段文字」=====
@@ -173,6 +199,11 @@ const COMPETITIONS = [
     live: { bg: 'samsung_live', verified: false, bottom: BOTTOM_CENTER, stage: [{ key: 'subtitle', x: 1676, y: 425, size: 36, weight: 700, font: 'gothic', color: '#ffffff' }] },
     comm: { bg: 'samsung_comm', verified: false, bottom: BOTTOM_CENTER, stage: [{ key: 'subtitle', x: 1676, y: 425, size: 36, weight: 700, font: 'gothic', color: '#ffffff' }] },
   }},
+  { id: 'peidui', title: '配對賽', versions: {
+    live: { bg: 'peidui_live', verified: true, base: PAIR, pair: true,
+      subtitleLabel: '中間的年度和輪次（空一格就換行，例：2025 第5輪）',
+      stage: [{ type: 'lines', key: 'subtitle', x: 927, y: 530, lineGap: 41, size: 33, weight: 700, color: '#3e3a3a', maxWidth: 120 }] },
+  }},
   { id: 'shijie', title: '大學生十傑賽', versions: {
     // 沒有階段文字，改成兩邊淺藍條上的學校
     // 下方姓名段位照設計稿：黑方整組往右；姓名和段位的間隔兩邊統一
@@ -184,7 +215,8 @@ const COMPETITIONS = [
 ];
 const VERSION_NAMES = { live: '一般', comm: '解說' };
 
-const DEFAULTS = { edition: '第1屆', subtitle: '第19屆循環圈第6輪', commentator: '白昕卉四段', bName: '楊博崴', bRank: '八段', wName: '陳詩淵', wRank: '九段', bSchool: '台灣大學', wSchool: '清華大學' };
+const DEFAULTS = { edition: '第1屆', subtitle: '第19屆循環圈第6輪', commentator: '白昕卉四段', bName: '楊博崴', bRank: '八段', wName: '陳詩淵', wRank: '九段', bSchool: '台灣大學', wSchool: '清華大學',
+  b2Name: '許霓霓', b2Rank: '7段', w2Name: '鍾承恩', w2Rank: '7段', bColor: 'blue', b2Color: 'red', wColor: 'red', w2Color: 'blue' };
 const FIELDS = Object.keys(DEFAULTS);
 
 const $ = id => document.getElementById(id);
@@ -245,6 +277,25 @@ function drawStagger(it, s) {
   ctx.textAlign = 'left';   paint(it, s.slice(1), it.x2, it.y2);
 }
 
+// 直排：姓名＋段位一字一行，整串上下置中在 y；太長就整串縮小
+function drawVertical(it, name, rank, color) {
+  const chars = [...(name || '') + (rank || '')];
+  if (!chars.length) return;
+  const k = Math.min(1, it.maxHeight / (chars.length * it.pitch));
+  const size = it.size * k, pitch = it.pitch * k;
+  setFont(size, it.weight, it.font);
+  ctx.textAlign = 'center'; ctx.fillStyle = PAIR_COLORS[color] || color;
+  const y0 = it.y - (chars.length - 1) / 2 * pitch;
+  chars.forEach((c, i) => ctx.fillText(c, it.x, y0 + i * pitch));
+}
+
+// 多行置中（空格換行），例如「2025 第5輪」
+function drawLines(it, s) {
+  const lines = (s || '').split(/\s+/).filter(Boolean);
+  const y0 = it.y - (lines.length - 1) / 2 * it.lineGap;
+  lines.forEach((t, i) => drawText({ ...it, y: y0 + i * it.lineGap }, t));
+}
+
 function drawNameRank(it, name, rank) {
   ctx.fillStyle = it.color; ctx.textAlign = 'left';
   setFont(it.size, it.weight);
@@ -279,7 +330,7 @@ async function render(scale) {
   const seq = ++renderSeq;
   const v = current();
   const d = {}; FIELDS.forEach(f => d[f] = $(f).value.trim());
-  const items = [...(v.bottom ? [...COMMON.slice(0, 2), ...v.bottom] : COMMON), ...v.stage];
+  const items = [...(v.base || (v.bottom ? [...COMMON.slice(0, 2), ...v.bottom] : COMMON)), ...v.stage];
   if (version === 'comm') items.push(COMMENTATOR);
   await fontsReady(items, d);
   if (seq !== renderSeq) return false;
@@ -293,6 +344,8 @@ async function render(scale) {
   for (const it of items) {
     if (it.type === 'nameRank') drawNameRank(it, d[it.name], d[it.rank]);
     else if (it.type === 'stagger') drawStagger(it, d[it.key]);
+    else if (it.type === 'vertical') drawVertical(it, d[it.name], d[it.rank], d[it.colorKey]);
+    else if (it.type === 'lines') drawLines(it, d[it.key]);
     else drawText(it, d[it.key], it.suffix || d[it.suffixKey]);
   }
   return true;
@@ -329,6 +382,12 @@ function showVersion() {
   $('editionBox').style.display = uses('edition') ? '' : 'none';
   $('subtitleBox').style.display = uses('subtitle') ? '' : 'none';
   document.querySelectorAll('.schoolBox').forEach(el => el.style.display = uses('bSchool') ? '' : 'none');
+  const pair = !!current().pair;
+  document.querySelectorAll('.pairBox, .pairLabel').forEach(el => el.style.display = pair ? '' : 'none');
+  document.querySelectorAll('.soloLabel').forEach(el => el.style.display = pair ? 'none' : '');
+  $('bTitle').textContent = pair ? '⚫ 黑方（下面）' : '⚫ 黑方（左邊）';
+  $('wTitle').textContent = pair ? '⚪ 白方（上面）' : '⚪ 白方（右邊）';
+  $('subtitleLabel').textContent = current().subtitleLabel || '右上角階段文字（例：第19屆循環圈第6輪、本賽8強）';
   $('estNote').style.display = current().verified ? 'none' : 'block';
   $('fontWarn').style.display = current().stage.some(it => it.font === 'xingkai') && !hasXingkai ? 'block' : 'none';
   loadBg(current().bg);
@@ -346,7 +405,8 @@ async function download() {
   const scale = +$('size').value;
   if (!await render(scale)) return;
   const sub = current().stage.some(it => it.key === 'subtitle') ? $('subtitle').value.trim() : '';
-  const name = [comp().title + VERSION_NAMES[version] + '版', sub, `${$('bName').value.trim()}vs${$('wName').value.trim()}`].filter(Boolean).join('_');
+  const side = (a, b) => [$(a).value.trim(), current().pair ? $(b).value.trim() : ''].filter(Boolean).join('、');
+  const name = [comp().title + VERSION_NAMES[version] + '版', sub, `${side('bName', 'b2Name')}vs${side('wName', 'w2Name')}`].filter(Boolean).join('_');
   cv.toBlob(b => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(b);
@@ -365,12 +425,13 @@ version = store('lbg_version') || 'live';
 FIELDS.forEach(f => { const v = store('lbg_' + f); $(f).value = v !== null ? v : DEFAULTS[f]; });
 showVersion();
 
-FIELDS.forEach(f => $(f).addEventListener('input', refresh));
+FIELDS.forEach(f => $(f).addEventListener($(f).tagName === 'SELECT' ? 'change' : 'input', refresh));
 $('comp').addEventListener('change', refresh);
 $('swap').addEventListener('click', () => {
   [$('bName').value, $('wName').value] = [$('wName').value, $('bName').value];
   [$('bRank').value, $('wRank').value] = [$('wRank').value, $('bRank').value];
   [$('bSchool').value, $('wSchool').value] = [$('wSchool').value, $('bSchool').value];
+  for (const [a, b] of [['b2Name', 'w2Name'], ['b2Rank', 'w2Rank'], ['bColor', 'wColor'], ['b2Color', 'w2Color']]) [$(a).value, $(b).value] = [$(b).value, $(a).value];
   refresh();
 });
 $('download').addEventListener('click', download);
